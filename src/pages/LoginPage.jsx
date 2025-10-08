@@ -64,7 +64,7 @@ const LoginPage = () => {
 
   const demoCredentials = {
     admin: { email: "admin", password: "admin123" },
-    patient: { email: "ahmad.santoso@email.com", password: "patient123" },
+    patient: { email: "pasien@email.com", password: "pasien" },
   }
 
   const fillDemoCredentials = () => {
@@ -311,7 +311,7 @@ const LoginPage = () => {
               <div className="mt-3 space-y-2 p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex justify-between items-center">
                   <span className="font-semibold text-blue-600">Admin:</span>
-                  <span className="text-gray-700">admin / admin</span>
+                  <span className="text-gray-700">admin / admin123</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="font-semibold text-green-600">Patient:</span>
@@ -327,7 +327,7 @@ const LoginPage = () => {
         {/* Footer */}
         <div className="text-center mt-8">
           <p className="text-gray-500 text-sm">
-            © 2025 Made in Muhammad Hana Haikal.
+            © 2024 Made in Muhammad Hana Haikal
           </p>
         </div>
       </div>
