@@ -1,13 +1,13 @@
 import axios from "axios"
 
-// 🔧 Base URL otomatis diambil dari .env
+// Gunakan environment variable agar bisa ganti otomatis saat deploy
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5001/api",
   timeout: 15000,
   withCredentials: true,
 })
 
-// 🛠️ Tambah token otomatis di setiap request
+// ✅ Tambah token ke setiap request
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem("token")
   if (token) {
@@ -16,13 +16,13 @@ API.interceptors.request.use((config) => {
   return config
 })
 
-// ⚠️ Handle error global (seperti token expired atau server mati)
+// ✅ Interceptor untuk handle error global
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.code === "ECONNREFUSED") {
       console.error(
-        "❌ Backend tidak dapat dijangkau. Pastikan server berjalan."
+        "❌ Backend server tidak berjalan. Pastikan server running di port 5001"
       )
       throw new Error(
         "Tidak dapat terhubung ke server. Pastikan backend berjalan."
@@ -39,7 +39,7 @@ API.interceptors.response.use(
   }
 )
 
-/* ==================== AUTH API ==================== */
+// 🔐 AUTH API
 export const authAPI = {
   login: (credentials) => API.post("/auth/login", credentials),
   registerPatient: (patientData) =>
@@ -47,14 +47,14 @@ export const authAPI = {
   getProfile: () => API.get("/auth/profile"),
 }
 
-/* ==================== PATIENT API ==================== */
+// 👩‍🦰 PATIENT API
 export const patientAPI = {
   getAll: () => API.get("/patients"),
   update: (id, data) => API.put(`/patients/${id}`, data),
   delete: (id) => API.delete(`/patients/${id}`),
 }
 
-/* ==================== APPOINTMENT API ==================== */
+// 📅 APPOINTMENT API
 export const appointmentAPI = {
   create: (data) => API.post("/appointments", data),
   getMyAppointments: () => API.get("/appointments/my-appointments"),
@@ -75,7 +75,7 @@ export const appointmentAPI = {
     API.get(`/appointments/schedule/${scheduleId}/processing-info`),
 }
 
-/* ==================== ADMIN API ==================== */
+// 🧑‍💼 ADMIN API
 export const adminAPI = {
   getDashboardStats: () => API.get("/admin/dashboard/stats"),
   getAppointmentReports: (params) =>
@@ -87,7 +87,7 @@ export const adminAPI = {
   exportCSV: () => API.get("/admin/export/appointments/csv"),
 }
 
-/* ==================== DOCTOR API ==================== */
+// 👨‍⚕️ DOCTOR API
 export const doctorAPI = {
   getAll: () => API.get("/doctors"),
   getById: (id) => API.get(`/doctors/${id}`),
@@ -98,7 +98,7 @@ export const doctorAPI = {
   getSchedules: (doctorId) => API.get(`/schedules/doctor/${doctorId}`),
 }
 
-/* ==================== SCHEDULE API ==================== */
+// 🕓 SCHEDULE API
 export const scheduleAPI = {
   getAll: () => API.get("/schedules"),
   getByDoctor: (doctorId) => API.get(`/schedules/doctor/${doctorId}`),
