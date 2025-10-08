@@ -1,12 +1,13 @@
 import axios from "axios"
 
+// 🔧 Base URL otomatis diambil dari .env
 const API = axios.create({
-  baseURL: "http://localhost:5001/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 15000,
   withCredentials: true,
 })
 
-// Add token to requests
+// 🛠️ Tambah token otomatis di setiap request
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem("token")
   if (token) {
@@ -15,13 +16,13 @@ API.interceptors.request.use((config) => {
   return config
 })
 
-// Response interceptor untuk handle errors
+// ⚠️ Handle error global (seperti token expired atau server mati)
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.code === "ECONNREFUSED") {
       console.error(
-        "Backend server tidak berjalan. Pastikan server running di port 5001"
+        "❌ Backend tidak dapat dijangkau. Pastikan server berjalan."
       )
       throw new Error(
         "Tidak dapat terhubung ke server. Pastikan backend berjalan."
@@ -38,7 +39,7 @@ API.interceptors.response.use(
   }
 )
 
-// Auth API
+/* ==================== AUTH API ==================== */
 export const authAPI = {
   login: (credentials) => API.post("/auth/login", credentials),
   registerPatient: (patientData) =>
@@ -46,14 +47,14 @@ export const authAPI = {
   getProfile: () => API.get("/auth/profile"),
 }
 
-// Patient API
+/* ==================== PATIENT API ==================== */
 export const patientAPI = {
   getAll: () => API.get("/patients"),
   update: (id, data) => API.put(`/patients/${id}`, data),
   delete: (id) => API.delete(`/patients/${id}`),
 }
 
-// Appointment API - Update dengan semua function yang diperlukan
+/* ==================== APPOINTMENT API ==================== */
 export const appointmentAPI = {
   create: (data) => API.post("/appointments", data),
   getMyAppointments: () => API.get("/appointments/my-appointments"),
@@ -69,13 +70,12 @@ export const appointmentAPI = {
     API.get(`/appointments/${id}/receipt/pdf`, {
       responseType: "blob",
     }),
-  // ✅ TAMBAHKAN FUNCTION YANG MISSING
   getAppointmentTimerInfo: (id) => API.get(`/appointments/${id}/timer-info`),
   getScheduleProcessingInfo: (scheduleId) =>
     API.get(`/appointments/schedule/${scheduleId}/processing-info`),
 }
 
-// Admin API
+/* ==================== ADMIN API ==================== */
 export const adminAPI = {
   getDashboardStats: () => API.get("/admin/dashboard/stats"),
   getAppointmentReports: (params) =>
@@ -87,7 +87,7 @@ export const adminAPI = {
   exportCSV: () => API.get("/admin/export/appointments/csv"),
 }
 
-// Doctor API
+/* ==================== DOCTOR API ==================== */
 export const doctorAPI = {
   getAll: () => API.get("/doctors"),
   getById: (id) => API.get(`/doctors/${id}`),
@@ -98,7 +98,7 @@ export const doctorAPI = {
   getSchedules: (doctorId) => API.get(`/schedules/doctor/${doctorId}`),
 }
 
-// Schedule API - Update dengan function kapasitas
+/* ==================== SCHEDULE API ==================== */
 export const scheduleAPI = {
   getAll: () => API.get("/schedules"),
   getByDoctor: (doctorId) => API.get(`/schedules/doctor/${doctorId}`),
