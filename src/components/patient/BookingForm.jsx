@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import {
   Calendar,
   Clock,
@@ -13,6 +13,7 @@ import {
   AlertTriangle,
   Hourglass,
   ChevronDown,
+  Search,
 } from "lucide-react"
 import { doctorAPI, scheduleAPI, appointmentAPI } from "../../services/api"
 
@@ -28,6 +29,9 @@ const BookingForm = () => {
   const [processingInfo, setProcessingInfo] = useState(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+
+  const dropdownRef = useRef(null)
+  const buttonRef = useRef(null)
 
   useEffect(() => {
     loadDoctors()
@@ -56,6 +60,26 @@ const BookingForm = () => {
       if (intervalId) clearInterval(intervalId)
     }
   }, [selectedSchedule])
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target)
+      ) {
+        setIsDropdownOpen(false)
+        setSearchTerm("")
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [])
 
   const loadDoctors = async () => {
     try {
@@ -250,6 +274,15 @@ const BookingForm = () => {
     setSearchTerm("")
   }
 
+  const toggleDropdown = () => {
+    if (!loading) {
+      setIsDropdownOpen(!isDropdownOpen)
+      if (!isDropdownOpen) {
+        setSearchTerm("")
+      }
+    }
+  }
+
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header */}
@@ -266,7 +299,7 @@ const BookingForm = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Booking Form */}
         <div className="lg:col-span-3">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 relative">
             {error && (
               <div
                 className={`${
@@ -320,8 +353,9 @@ const BookingForm = () => {
                 {/* Custom Dropdown */}
                 <div className="relative">
                   <button
+                    ref={buttonRef}
                     type="button"
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    onClick={toggleDropdown}
                     disabled={loading}
                     className="w-full border border-gray-300 rounded-xl px-4 py-3 text-left focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 flex items-center justify-between bg-white hover:border-gray-400 disabled:bg-gray-100 disabled:cursor-not-allowed"
                   >
@@ -343,25 +377,36 @@ const BookingForm = () => {
                     />
                   </button>
 
-                  {/* Dropdown Menu */}
+                  {/* Dropdown Menu - FORCE BELOW */}
                   {isDropdownOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-xl shadow-lg z-50 max-h-80 overflow-hidden">
+                    <div
+                      ref={dropdownRef}
+                      className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-xl shadow-lg z-50 max-h-80 overflow-hidden"
+                      style={{
+                        position: "absolute",
+                        top: "100%",
+                        left: 0,
+                        right: 0,
+                        zIndex: 9999,
+                      }}
+                    >
                       {/* Search Input */}
-                      <div className="p-3 border-b border-gray-200">
+                      <div className="p-3 border-b border-gray-200 bg-white">
                         <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                           <input
                             type="text"
                             placeholder="Cari dokter atau spesialisasi..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-3 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500"
                             autoFocus
                           />
                         </div>
                       </div>
 
                       {/* Options List */}
-                      <div className="max-h-60 overflow-y-auto">
+                      <div className="max-h-60 overflow-y-auto bg-white">
                         {filteredDoctors.length > 0 ? (
                           filteredDoctors.map((doctor) => (
                             <button
@@ -387,7 +432,7 @@ const BookingForm = () => {
                             </button>
                           ))
                         ) : (
-                          <div className="px-4 py-3 text-center text-gray-500">
+                          <div className="px-4 py-3 text-center text-gray-500 bg-white">
                             Tidak ada dokter ditemukan
                           </div>
                         )}
@@ -682,6 +727,18 @@ const BookingForm = () => {
           </div>
         </div>
       </div>
+
+      {/* Global CSS Fix */}
+      <style jsx>{`
+        /* Force dropdown to open below */
+        .relative > .absolute {
+          position: absolute !important;
+          top: 100% !important;
+          left: 0 !important;
+          right: 0 !important;
+          z-index: 9999 !important;
+        }
+      `}</style>
     </div>
   )
 }
