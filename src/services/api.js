@@ -1,11 +1,10 @@
 import axios from "axios"
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: "https://doctor-schedule-app-backend-production.up.railway.app/api",
   timeout: 15000,
   withCredentials: true,
 })
-
 
 // Add token to requests
 API.interceptors.request.use((config) => {
