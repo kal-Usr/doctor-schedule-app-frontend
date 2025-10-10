@@ -12,11 +12,7 @@ import {
   Loader2,
   AlertTriangle,
   Hourglass,
-  Search,
-  Filter,
-  Sparkles,
-  Shield,
-  Zap,
+  ChevronDown,
 } from "lucide-react"
 import { doctorAPI, scheduleAPI, appointmentAPI } from "../../services/api"
 
@@ -31,6 +27,7 @@ const BookingForm = () => {
   const [success, setSuccess] = useState("")
   const [processingInfo, setProcessingInfo] = useState(null)
   const [searchTerm, setSearchTerm] = useState("")
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 
   useEffect(() => {
     loadDoctors()
@@ -247,6 +244,12 @@ const BookingForm = () => {
         .includes(searchTerm.toLowerCase())
   )
 
+  const handleDoctorSelect = (doctorId) => {
+    setSelectedDoctor(doctorId)
+    setIsDropdownOpen(false)
+    setSearchTerm("")
+  }
+
   return (
     <div className="max-w-7xl mx-auto">
       {/* Header */}
@@ -308,38 +311,90 @@ const BookingForm = () => {
             )}
 
             <form onSubmit={handleBooking} className="space-y-6">
-              {/* Doctor Selection with Search */}
+              {/* Doctor Selection with Custom Dropdown */}
               <div className="space-y-3">
                 <label className="block text-sm font-semibold text-gray-700">
                   Pilih Dokter *
                 </label>
 
-                {/* Search Input */}
-                {/* <div className="relative">
-                  <Search className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Cari dokter atau spesialisasi..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
-                  />
-                </div> */}
+                {/* Custom Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    disabled={loading}
+                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-left focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 flex items-center justify-between bg-white hover:border-gray-400 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  >
+                    <span
+                      className={
+                        selectedDoctor ? "text-gray-900" : "text-gray-500"
+                      }
+                    >
+                      {selectedDoctor
+                        ? `${getSelectedDoctor()?.name} - ${
+                            getSelectedDoctor()?.specializationLabel
+                          }`
+                        : "Pilih Dokter"}
+                    </span>
+                    <ChevronDown
+                      className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${
+                        isDropdownOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
 
-                <select
-                  value={selectedDoctor}
-                  onChange={(e) => setSelectedDoctor(e.target.value)}
-                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
-                  required
-                  disabled={loading}
-                >
-                  <option value="">Pilih Dokter</option>
-                  {filteredDoctors.map((doctor) => (
-                    <option key={doctor._id} value={doctor._id}>
-                      {doctor.name} - {doctor.specializationLabel}
-                    </option>
-                  ))}
-                </select>
+                  {/* Dropdown Menu */}
+                  {isDropdownOpen && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-xl shadow-lg z-50 max-h-80 overflow-hidden">
+                      {/* Search Input */}
+                      <div className="p-3 border-b border-gray-200">
+                        <div className="relative">
+                          <input
+                            type="text"
+                            placeholder="Cari dokter atau spesialisasi..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-3 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            autoFocus
+                          />
+                        </div>
+                      </div>
+
+                      {/* Options List */}
+                      <div className="max-h-60 overflow-y-auto">
+                        {filteredDoctors.length > 0 ? (
+                          filteredDoctors.map((doctor) => (
+                            <button
+                              key={doctor._id}
+                              type="button"
+                              onClick={() => handleDoctorSelect(doctor._id)}
+                              className={`w-full px-4 py-3 text-left hover:bg-blue-50 transition-colors duration-150 border-b border-gray-100 last:border-b-0 ${
+                                selectedDoctor === doctor._id
+                                  ? "bg-blue-50 border-r-2 border-blue-500"
+                                  : ""
+                              }`}
+                            >
+                              <div className="font-medium text-gray-900">
+                                {doctor.name}
+                              </div>
+                              <div className="text-sm text-gray-600 mt-1">
+                                {doctor.specializationLabel}
+                              </div>
+                              <div className="text-xs text-gray-500 mt-1 flex items-center">
+                                <MapPin className="h-3 w-3 mr-1" />
+                                {doctor.poli}
+                              </div>
+                            </button>
+                          ))
+                        ) : (
+                          <div className="px-4 py-3 text-center text-gray-500">
+                            Tidak ada dokter ditemukan
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Doctor Info */}
@@ -538,7 +593,9 @@ const BookingForm = () => {
           {/* Booking Steps */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
             <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
-              <Sparkles className="h-5 w-5 mr-2 text-blue-600" />
+              <span className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center mr-2">
+                <span className="text-white text-xs">1</span>
+              </span>
               Cara Booking
             </h3>
             <div className="space-y-4">
@@ -563,7 +620,9 @@ const BookingForm = () => {
           {/* System Info */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
             <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
-              <Shield className="h-5 w-5 mr-2 text-green-600" />
+              <span className="w-5 h-5 bg-green-600 rounded-full flex items-center justify-center mr-2">
+                <span className="text-white text-xs">2</span>
+              </span>
               Sistem 15 Menit
             </h3>
             <div className="space-y-3 text-sm text-gray-600">
@@ -593,7 +652,9 @@ const BookingForm = () => {
           {/* Capacity Info */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
             <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
-              <Zap className="h-5 w-5 mr-2 text-orange-600" />
+              <span className="w-5 h-5 bg-orange-600 rounded-full flex items-center justify-center mr-2">
+                <span className="text-white text-xs">3</span>
+              </span>
               Info Kapasitas
             </h3>
             <div className="space-y-3 text-sm text-gray-600">
