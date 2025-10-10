@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Redirecting...</title>
-    <script>
-      // Redirect ke halaman utama untuk client-side routing
+    <meta charset="UTF-8" />
+    <title>Doctor Schedule App</title>
+    <script type="module">
+      // Redirect to main app dengan hash routing sebagai fallback
       const path = window.location.pathname;
-      if (path !== '/' && !path.includes('.')) {
-        window.history.replaceState({}, '', '/');
+      if (path !== '/') {
+        window.history.replaceState({}, '', '/#' + path);
       }
       window.location.href = '/';
     </script>
   </head>
   <body>
-    <p>Redirecting... <a href="/">Click here if not redirected</a></p>
+    <div id="root">
+      <p>Redirecting to app... <a href="/">Click here if not redirected</a></p>
+    </div>
   </body>
 </html>

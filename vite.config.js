@@ -11,21 +11,13 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
-    sourcemap: false,
-    // Tambahkan ini untuk optimize build
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ["react", "react-dom"],
-          utils: ["axios", "lucide-react"],
-        },
-      },
-    },
+    emptyOutDir: true,
   },
-  // Penting untuk SPA routing
-  base: "./",
-  // Optimasi untuk production
-  esbuild: {
-    drop: ["console", "debugger"],
+  // PENTING: Base URL untuk production
+  base: "/",
+  // Optimasi untuk SPA
+  preview: {
+    port: 4173,
+    host: true,
   },
 })
