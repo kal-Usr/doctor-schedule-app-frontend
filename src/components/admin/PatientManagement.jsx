@@ -12,8 +12,6 @@ import {
   Plus,
   Filter,
   Download,
-  X,
-  Calendar,
 } from "lucide-react"
 import { patientAPI } from "../../services/api"
 
@@ -24,21 +22,6 @@ const PatientManagement = () => {
   const [lastUpdated, setLastUpdated] = useState(null)
   const [error, setError] = useState("")
   const [genderFilter, setGenderFilter] = useState("all")
-  const [showAddModal, setShowAddModal] = useState(false)
-  const [formLoading, setFormLoading] = useState(false)
-  const [formError, setFormError] = useState("")
-  const [formSuccess, setFormSuccess] = useState("")
-
-  // Form state
-  const [formData, setFormData] = useState({
-    name: "",
-    nik: "",
-    email: "",
-    phone: "",
-    gender: "L",
-    address: "",
-    birthDate: "",
-  })
 
   const loadPatients = async () => {
     try {
@@ -99,130 +82,6 @@ const PatientManagement = () => {
     )
   }
 
-  // Handle form input changes
-  const handleInputChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
-  }
-
-  // Calculate age from birth date
-  const calculateAge = (birthDate) => {
-    const today = new Date()
-    const birth = new Date(birthDate)
-    let age = today.getFullYear() - birth.getFullYear()
-    const monthDiff = today.getMonth() - birth.getMonth()
-
-    if (
-      monthDiff < 0 ||
-      (monthDiff === 0 && today.getDate() < birth.getDate())
-    ) {
-      age--
-    }
-
-    return age
-  }
-
-  // Handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setFormLoading(true)
-    setFormError("")
-    setFormSuccess("")
-
-    try {
-      // Validate required fields
-      if (
-        !formData.name ||
-        !formData.nik ||
-        !formData.email ||
-        !formData.phone ||
-        !formData.birthDate
-      ) {
-        setFormError("Semua field wajib diisi!")
-        setFormLoading(false)
-        return
-      }
-
-      // Validate NIK length (16 digits for Indonesian NIK)
-      if (formData.nik.length !== 16) {
-        setFormError("NIK harus 16 digit!")
-        setFormLoading(false)
-        return
-      }
-
-      // Calculate age
-      const age = calculateAge(formData.birthDate)
-
-      // Prepare patient data
-      const patientData = {
-        ...formData,
-        age: age,
-      }
-
-      console.log("📤 Submitting patient data:", patientData)
-
-      // Call API to create patient
-      const response = await patientAPI.create(patientData)
-
-      if (response.data.success) {
-        setFormSuccess("Pasien berhasil ditambahkan!")
-
-        // Reset form
-        setFormData({
-          name: "",
-          nik: "",
-          email: "",
-          phone: "",
-          gender: "L",
-          address: "",
-          birthDate: "",
-        })
-
-        // Close modal after 2 seconds
-        setTimeout(() => {
-          setShowAddModal(false)
-          setFormSuccess("")
-        }, 2000)
-
-        // Reload patients list
-        loadPatients()
-      }
-    } catch (error) {
-      console.error("❌ Error adding patient:", error)
-      setFormError(
-        error.response?.data?.message ||
-          "Gagal menambahkan pasien. Silakan coba lagi."
-      )
-    } finally {
-      setFormLoading(false)
-    }
-  }
-
-  // Reset form when modal opens/closes
-  const handleAddButtonClick = () => {
-    setFormData({
-      name: "",
-      nik: "",
-      email: "",
-      phone: "",
-      gender: "L",
-      address: "",
-      birthDate: "",
-    })
-    setFormError("")
-    setFormSuccess("")
-    setShowAddModal(true)
-  }
-
-  const handleCloseModal = () => {
-    setShowAddModal(false)
-    setFormError("")
-    setFormSuccess("")
-  }
-
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-96">
@@ -253,10 +112,7 @@ const PatientManagement = () => {
             <Download className="h-4 w-4" />
             <span>Export</span>
           </button>
-          <button
-            onClick={handleAddButtonClick}
-            className="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all duration-200 font-semibold"
-          >
+          <button className="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-2 rounded-xl hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all duration-200 font-semibold">
             <Plus className="h-4 w-4" />
             <span>Tambah Pasien</span>
           </button>
@@ -422,10 +278,10 @@ const PatientManagement = () => {
             </p>
             {!searchTerm && (
               <button
-                onClick={handleAddButtonClick}
+                onClick={loadPatients}
                 className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-xl hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all duration-200 font-semibold"
               >
-                Tambah Pasien Pertama
+                Coba Muat Ulang
               </button>
             )}
           </div>
@@ -458,183 +314,6 @@ const PatientManagement = () => {
           </div>
         )}
       </div>
-
-      {/* Add Patient Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            {/* Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h2 className="text-2xl font-bold text-gray-900">
-                Tambah Pasien Baru
-              </h2>
-              <button
-                onClick={handleCloseModal}
-                className="p-2 hover:bg-gray-100 rounded-xl transition-colors duration-200"
-              >
-                <X className="h-6 w-6 text-gray-500" />
-              </button>
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              {formError && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-red-700 text-sm">{formError}</p>
-                </div>
-              )}
-
-              {formSuccess && (
-                <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                  <p className="text-green-700 text-sm">{formSuccess}</p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Name */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Nama Lengkap *
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="Masukkan nama lengkap"
-                    required
-                  />
-                </div>
-
-                {/* NIK */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    NIK (16 digit) *
-                  </label>
-                  <input
-                    type="text"
-                    name="nik"
-                    value={formData.nik}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="Masukkan NIK 16 digit"
-                    maxLength={16}
-                    required
-                  />
-                </div>
-
-                {/* Email */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="Masukkan email"
-                    required
-                  />
-                </div>
-
-                {/* Phone */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Nomor Telepon *
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="Masukkan nomor telepon"
-                    required
-                  />
-                </div>
-
-                {/* Gender */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Jenis Kelamin *
-                  </label>
-                  <select
-                    name="gender"
-                    value={formData.gender}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  >
-                    <option value="L">Laki-laki</option>
-                    <option value="P">Perempuan</option>
-                  </select>
-                </div>
-
-                {/* Birth Date */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Tanggal Lahir *
-                  </label>
-                  <input
-                    type="date"
-                    name="birthDate"
-                    value={formData.birthDate}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Address */}
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
-                  Alamat Lengkap *
-                </label>
-                <textarea
-                  name="address"
-                  value={formData.address}
-                  onChange={handleInputChange}
-                  rows={3}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
-                  placeholder="Masukkan alamat lengkap"
-                  required
-                />
-              </div>
-
-              {/* Form Actions */}
-              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-semibold"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={formLoading}
-                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all duration-200 font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
-                >
-                  {formLoading ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                      <span>Memproses...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4" />
-                      <span>Tambah Pasien</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
