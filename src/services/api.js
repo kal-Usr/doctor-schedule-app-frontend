@@ -49,6 +49,8 @@ export const authAPI = {
 // Patient API
 export const patientAPI = {
   getAll: () => API.get("/patients"),
+  getById: (id) => API.get(`/patients/${id}`), // ✅ TAMBAHKAN INI
+  create: (data) => API.post("/patients", data), // ✅ TAMBAHKAN INI
   update: (id, data) => API.put(`/patients/${id}`, data),
   delete: (id) => API.delete(`/patients/${id}`),
 }
