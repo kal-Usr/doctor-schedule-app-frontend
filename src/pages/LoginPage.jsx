@@ -12,6 +12,10 @@ import {
   Stethoscope,
   Sparkles,
   ArrowRight,
+  Wifi,
+  WifiOff,
+  RefreshCw,
+  AlertTriangle,
 } from "lucide-react"
 
 const LoginPage = () => {
@@ -23,7 +27,8 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const { login, user } = useAuth()
+  const [connectionTesting, setConnectionTesting] = useState(false)
+  const { login, user, connectionError, testConnection } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -42,6 +47,17 @@ const LoginPage = () => {
       [e.target.name]: e.target.value,
     })
     if (error) setError("")
+  }
+
+  const handleTestConnection = async () => {
+    setConnectionTesting(true)
+    try {
+      await testConnection()
+    } catch (error) {
+      console.error("Connection test failed:", error)
+    } finally {
+      setConnectionTesting(false)
+    }
   }
 
   const handleSubmit = async (e) => {
@@ -127,7 +143,67 @@ const LoginPage = () => {
 
           {/* Card Body */}
           <div className="p-6">
-            {error && (
+            {/* Connection Error Display */}
+            {connectionError && (
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <WifiOff className="h-5 w-5 text-red-500 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-red-800">
+                        Koneksi Gagal
+                      </p>
+                      <p className="text-xs text-red-600 mt-1">
+                        Tidak dapat terhubung ke server backend
+                      </p>
+                      <p className="text-xs text-red-500 mt-1">
+                        Error: {connectionError}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleTestConnection}
+                    disabled={connectionTesting}
+                    className="flex items-center space-x-1 px-3 py-1 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition-colors disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3 w-3 ${
+                        connectionTesting ? "animate-spin" : ""
+                      }`}
+                    />
+                    <span>Test</span>
+                  </button>
+                </div>
+
+                {/* Troubleshooting Tips */}
+                <div className="mt-3 p-3 bg-red-100 rounded-lg border border-red-200">
+                  <p className="text-xs font-medium text-red-800 mb-2 flex items-center">
+                    <AlertTriangle className="h-3 w-3 mr-1" />
+                    Tips Troubleshooting:
+                  </p>
+                  <ul className="text-xs text-red-700 space-y-1">
+                    <li>• Pastikan backend server sedang berjalan</li>
+                    <li>• Periksa koneksi internet Anda</li>
+                    <li>• Coba refresh halaman</li>
+                    <li>• Hubungi administrator sistem</li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Connection Success Indicator */}
+            {!connectionError && (
+              <div className="bg-green-50 border border-green-200 rounded-xl p-3 mb-6">
+                <div className="flex items-center space-x-2 text-green-800">
+                  <Wifi className="h-4 w-4" />
+                  <span className="text-sm font-medium">
+                    Terhubung ke server
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {error && !connectionError && (
               <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
@@ -209,6 +285,7 @@ const LoginPage = () => {
                     }
                     value={formData.email}
                     onChange={handleChange}
+                    disabled={!!connectionError}
                   />
                 </div>
               </div>
@@ -228,11 +305,13 @@ const LoginPage = () => {
                     placeholder="Masukkan password Anda"
                     value={formData.password}
                     onChange={handleChange}
+                    disabled={!!connectionError}
                   />
                   <button
                     type="button"
                     onClick={togglePasswordVisibility}
                     className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 transition-colors"
+                    disabled={!!connectionError}
                   >
                     {showPassword ? (
                       <EyeOff className="h-5 w-5" />
@@ -258,6 +337,7 @@ const LoginPage = () => {
                     type="button"
                     onClick={fillDemoCredentials}
                     className="bg-amber-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-amber-600 transition-colors duration-300 font-medium"
+                    disabled={!!connectionError}
                   >
                     Isi Demo
                   </button>
@@ -267,13 +347,18 @@ const LoginPage = () => {
               {/* Login Button */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !!connectionError}
                 className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 px-4 rounded-xl hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-semibold shadow-lg hover:shadow-xl group"
               >
                 {loading ? (
                   <div className="flex items-center justify-center space-x-2">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
                     <span>Memproses...</span>
+                  </div>
+                ) : connectionError ? (
+                  <div className="flex items-center justify-center space-x-2">
+                    <WifiOff className="h-5 w-5" />
+                    <span>Server Tidak Tersedia</span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-center space-x-2">
@@ -286,7 +371,7 @@ const LoginPage = () => {
             </form>
 
             {/* Register Link for Patients */}
-            {formData.role === "patient" && (
+            {formData.role === "patient" && !connectionError && (
               <div className="text-center mt-6 pt-6 border-t border-gray-200">
                 <p className="text-gray-600">
                   Belum punya akun?{" "}
@@ -302,26 +387,30 @@ const LoginPage = () => {
           </div>
 
           {/* Demo Credentials Info */}
-          <div className="bg-gray-50 border-t border-gray-200 p-4">
-            <details className="text-sm text-gray-600">
-              <summary className="cursor-pointer font-medium flex items-center space-x-2">
-                <Sparkles className="h-4 w-4" />
-                <span>Demo Credentials</span>
-              </summary>
-              <div className="mt-3 space-y-2 p-3 bg-white rounded-lg border border-gray-200">
-                <div className="flex justify-between items-center">
-                  <span className="font-semibold text-blue-600">Admin:</span>
-                  <span className="text-gray-700">admin / admin123</span>
+          {!connectionError && (
+            <div className="bg-gray-50 border-t border-gray-200 p-4">
+              <details className="text-sm text-gray-600">
+                <summary className="cursor-pointer font-medium flex items-center space-x-2">
+                  <Sparkles className="h-4 w-4" />
+                  <span>Demo Credentials</span>
+                </summary>
+                <div className="mt-3 space-y-2 p-3 bg-white rounded-lg border border-gray-200">
+                  <div className="flex justify-between items-center">
+                    <span className="font-semibold text-blue-600">Admin:</span>
+                    <span className="text-gray-700">admin / admin123</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="font-semibold text-green-600">
+                      Patient:
+                    </span>
+                    <span className="text-gray-700">
+                      pasien@email.com / pasien
+                    </span>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="font-semibold text-green-600">Patient:</span>
-                  <span className="text-gray-700">
-                    pasien@email.com / pasien
-                  </span>
-                </div>
-              </div>
-            </details>
-          </div>
+              </details>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
@@ -329,6 +418,11 @@ const LoginPage = () => {
           <p className="text-gray-500 text-sm">
             © 2024 Made in Muhammad Hana Haikal
           </p>
+          <div className="mt-2 flex justify-center space-x-4 text-xs text-gray-400">
+            <span>Backend: Railway</span>
+            <span>Frontend: Vercel</span>
+            <span>Database: MongoDB Atlas</span>
+          </div>
         </div>
       </div>
     </div>
@@ -336,4 +430,3 @@ const LoginPage = () => {
 }
 
 export default LoginPage
-  
