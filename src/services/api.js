@@ -1,6 +1,7 @@
 import axios from "axios"
 
 const API = axios.create({
+  baseURL: "https://doctor-schedule-app-backend-production.up.railway.app/api",
   baseURL: "http://localhost:5001/api",
   timeout: 15000,
   withCredentials: true,
