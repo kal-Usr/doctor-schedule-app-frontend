@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const API = axios.create({
-  baseURL: "https://doctor-schedule-app-backend-production.up.railway.app/api",
+  baseURL: "http://localhost:5001/api",
   timeout: 15000,
   withCredentials: true,
 })
@@ -49,6 +49,8 @@ export const authAPI = {
 // Patient API
 export const patientAPI = {
   getAll: () => API.get("/patients"),
+  getById: (id) => API.get(`/patients/${id}`), // ✅ TAMBAHKAN INI
+  create: (data) => API.post("/patients", data), // ✅ TAMBAHKAN INI
   update: (id, data) => API.put(`/patients/${id}`, data),
   delete: (id) => API.delete(`/patients/${id}`),
 }

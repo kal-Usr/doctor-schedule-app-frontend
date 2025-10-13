@@ -1,4 +1,4 @@
-// frontend/src/context/AuthContext.jsx - Updated
+// frontend/src/context/AuthContext.js
 import React, { createContext, useContext, useState, useEffect } from "react"
 import { authAPI } from "../services/api"
 
@@ -15,37 +15,13 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [connectionError, setConnectionError] = useState(null)
 
   useEffect(() => {
     checkAuth()
   }, [])
 
-  const checkConnection = async () => {
-    try {
-      const result = await authAPI.testConnection()
-      if (!result.success) {
-        setConnectionError(result.error)
-      } else {
-        setConnectionError(null)
-      }
-      return result.success
-    } catch (error) {
-      setConnectionError(error.message)
-      return false
-    }
-  }
-
   const checkAuth = async () => {
     const token = localStorage.getItem("token")
-
-    // First check connection
-    const isConnected = await checkConnection()
-    if (!isConnected) {
-      setLoading(false)
-      return
-    }
-
     if (token) {
       try {
         const response = await authAPI.getProfile()
@@ -63,30 +39,45 @@ export const AuthProvider = ({ children }) => {
     try {
       console.log("🔐 Attempting login with:", credentials)
 
-      // Check connection first
-      const isConnected = await checkConnection()
-      if (!isConnected) {
-        throw new Error(
-          "Cannot connect to server. Please check your internet connection."
-        )
+      // ✅ PASTIKAN ROLE DIKIRIM KE BACKEND
+      const loginCredentials = {
+        email: credentials.email,
+        password: credentials.password,
+        role: credentials.role || "patient", // Default ke patient jika tidak ada
       }
 
-      const response = await authAPI.login(credentials)
+      console.log("📤 Sending login request:", loginCredentials)
+
+      const response = await authAPI.login(loginCredentials)
       console.log("✅ Login response:", response.data)
 
       if (response.data.success) {
         localStorage.setItem("token", response.data.token)
         localStorage.setItem("userRole", response.data.user.role)
         setUser(response.data.user)
-        setConnectionError(null)
         return response.data
       }
       throw new Error(response.data.message || "Login failed")
     } catch (error) {
       console.error("❌ Login error:", error)
-      throw new Error(
-        error.response?.data?.message || error.message || "Login failed"
-      )
+
+      // Handle specific error cases
+      if (error.response) {
+        // Server responded with error status
+        const errorMessage = error.response.data?.message || "Login failed"
+        console.error("❌ Server error response:", error.response.data)
+        throw new Error(errorMessage)
+      } else if (error.request) {
+        // Request was made but no response received
+        console.error("❌ No response from server:", error.request)
+        throw new Error(
+          "Tidak dapat terhubung ke server. Pastikan backend berjalan di http://localhost:5001"
+        )
+      } else {
+        // Something else happened
+        console.error("❌ Unexpected error:", error.message)
+        throw new Error(error.message || "Login failed")
+      }
     }
   }
 
@@ -101,8 +92,6 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     loading,
-    connectionError,
-    testConnection: checkConnection,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
