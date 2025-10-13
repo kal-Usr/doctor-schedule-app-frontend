@@ -1,8 +1,12 @@
 import axios from "axios"
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://doctor-schedule-app-backend-production.up.railway.app/api"
+  import.meta.env.VITE_API_BASE_URL 
+  console.log(
+    "🔗 Environment VITE_API_BASE_URL:",
+    import.meta.env.VITE_API_BASE_URL
+  )
+  console.log("🔗 Final API Base URL:", API_BASE_URL)
 
 const API = axios.create({
   baseURL: API_BASE_URL,
@@ -16,18 +20,33 @@ API.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+
+  // Log untuk debugging
+  console.log(
+    `🚀 Making ${config.method?.toUpperCase()} request to: ${config.baseURL}${
+      config.url
+    }`
+  )
+
   return config
 })
 
 // Response interceptor untuk handle errors
 API.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log(`✅ Response received from: ${response.config.url}`)
+    return response
+  },
   (error) => {
+    console.error("❌ API Error:", {
+      url: error.config?.baseURL + error.config?.url,
+      method: error.config?.method,
+      code: error.code,
+      message: error.message,
+    })
+
     if (error.code === "ECONNREFUSED" || error.code === "ERR_NETWORK") {
-      console.error("Tidak dapat terhubung ke server backend:", API_BASE_URL)
-      throw new Error(
-        "Tidak dapat terhubung ke server. Silakan coba lagi nanti."
-      )
+      throw new Error(`Tidak dapat terhubung ke server: ${API_BASE_URL}`)
     }
 
     if (error.response?.status === 401) {
