@@ -64,7 +64,7 @@ const LoginPage = () => {
 
   const demoCredentials = {
     admin: { email: "admin", password: "admin123" },
-    patient: { email: "pasien@email.com", password: "pasien" },
+    patient: { email: "haikal@gmail.com", password: "haikal" },
   }
 
   const fillDemoCredentials = () => {
@@ -316,7 +316,7 @@ const LoginPage = () => {
                 <div className="flex justify-between items-center">
                   <span className="font-semibold text-green-600">Patient:</span>
                   <span className="text-gray-700">
-                    pasien@email.com / pasien
+                    Haikal@gmail.com / haikal
                   </span>
                 </div>
               </div>
