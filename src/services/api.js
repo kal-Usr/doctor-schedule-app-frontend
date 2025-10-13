@@ -1,8 +1,11 @@
 import axios from "axios"
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://doctor-schedule-app-backend-production.up.railway.app/api"
+
 const API = axios.create({
-  baseURL: "https://doctor-schedule-app-backend-production.up.railway.app/api",
-  baseURL: "http://localhost:5001/api",
+  baseURL: API_BASE_URL,
   timeout: 15000,
   withCredentials: true,
 })
@@ -20,12 +23,10 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.code === "ECONNREFUSED") {
-      console.error(
-        "Backend server tidak berjalan. Pastikan server running di port 5001"
-      )
+    if (error.code === "ECONNREFUSED" || error.code === "ERR_NETWORK") {
+      console.error("Tidak dapat terhubung ke server backend:", API_BASE_URL)
       throw new Error(
-        "Tidak dapat terhubung ke server. Pastikan backend berjalan."
+        "Tidak dapat terhubung ke server. Silakan coba lagi nanti."
       )
     }
 
@@ -38,6 +39,7 @@ API.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
 
 // Auth API
 export const authAPI = {
